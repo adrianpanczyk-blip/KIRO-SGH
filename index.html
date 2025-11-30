@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grocery List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            margin-bottom: -2px;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        #itemInput {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        #itemInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        #addBtn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        #addBtn:hover {
+            background: #5568d3;
+        }
+
+        #addBtn:active {
+            transform: scale(0.98);
+        }
+
+        .list-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            padding: 14px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .list-item:hover {
+            background: #e9ecef;
+        }
+
+        .list-item.completed {
+            opacity: 0.6;
+            background: #e8f5e9;
+        }
+
+        .list-item.completed .item-text {
+            text-decoration: line-through;
+            color: #666;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+
+        .list-item.completed .checkbox {
+            background: #667eea;
+        }
+
+        .checkbox::after {
+            content: '✓';
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .list-item.completed .checkbox::after {
+            opacity: 1;
+        }
+
+        .item-text {
+            flex: 1;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .delete-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .list-item:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .delete-btn:hover {
+            background: #ee5a6f;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-size: 16px;
+        }
+
+        .list-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .list-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .list-container::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        /* Meal Plan Styles */
+        .date-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .date-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .date-btn:hover {
+            background: #5568d3;
+        }
+
+        .current-date {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        .meals-container {
+            max-height: 450px;
+            overflow-y: auto;
+        }
+
+        .meal-section {
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .meal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .meal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .meal-time {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .meal-input-container {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .meal-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .meal-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .meal-add-btn {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .meal-add-btn:hover {
+            background: #5568d3;
+        }
+
+        .meal-items {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .meal-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .meal-item-text {
+            color: #333;
+        }
+
+        .meal-delete-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .meal-delete-btn:hover {
+            background: #ee5a6f;
+        }
+
+        .meal-empty {
+            color: #999;
+            font-size: 14px;
+            font-style: italic;
+            padding: 8px 0;
+        }
+
+        /* Voice Button Styles */
+        .voice-btn {
+            padding: 12px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 50px;
+        }
+
+        .voice-btn:hover {
+            background: #059669;
+        }
+
+        .voice-btn.listening {
+            background: #ef4444;
+            animation: pulse 1.5s infinite;
+        }
+
+        .meal-voice-btn {
+            padding: 8px 12px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .meal-voice-btn:hover {
+            background: #059669;
+        }
+
+        .meal-voice-btn.listening {
+            background: #ef4444;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        .voice-status {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin-top: 8px;
+            min-height: 20px;
+        }
+
+        /* Pantry Styles */
+        .pantry-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px;
+            background: #f0fdf4;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+            border-left: 4px solid #10b981;
+        }
+
+        .pantry-item:hover {
+            background: #dcfce7;
+        }
+
+        .pantry-item-text {
+            flex: 1;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .finish-btn {
+            background: #f59e0b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .finish-btn:hover {
+            background: #d97706;
+        }
+
+        /* AI Assistant Styles */
+        .ai-container {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .ai-suggestions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .suggestion-btn {
+            padding: 10px 16px;
+            background: #f3f4f6;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #374151;
+        }
+
+        .suggestion-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .ai-chat {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .ai-message {
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 85%;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .ai-message.user {
+            background: #667eea;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .ai-message.assistant {
+            background: #f3f4f6;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .ai-message.loading {
+            background: #f3f4f6;
+            color: #666;
+            align-self: flex-start;
+            font-style: italic;
+        }
+
+        .ai-input-container {
+            display: flex;
+            gap: 10px;
+            position: sticky;
+            bottom: 0;
+            background: white;
+            padding-top: 10px;
+        }
+
+        .ai-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+        }
+
+        .ai-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .ai-send-btn {
+            padding: 12px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .ai-send-btn:hover {
+            background: #5568d3;
+        }
+
+        .ai-send-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        /* Barcode Scanner Styles */
+        .scanner-btn {
+            padding: 8px 12px;
+            background: #8b5cf6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .scanner-btn:hover {
+            background: #7c3aed;
+        }
+
+        .scanner-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .scanner-modal.active {
+            display: flex;
+        }
+
+        .scanner-content {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .scanner-video {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .scanner-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .close-scanner-btn {
+            padding: 10px 20px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Meal item with calories */
+        .meal-item-details {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .meal-item-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .meal-item-calories {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .meal-item-portion {
+            font-size: 12px;
+            color: #8b5cf6;
+        }
+
+        .edit-portion-btn {
+            background: #8b5cf6;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            margin-right: 4px;
+        }
+
+        .edit-portion-btn:hover {
+            background: #7c3aed;
+        }
+
+        .total-calories {
+            background: #fef3c7;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            color: #92400e;
+            margin-top: 10px;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2/dist/quagga.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>🛒 Grocery App</h1>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('grocery')">Grocery List</button>
+            <button class="tab" onclick="switchTab('pantry')">Pantry</button>
+            <button class="tab" onclick="switchTab('meals')">Jadłospis</button>
+            <button class="tab" onclick="switchTab('ai')">🤖 AI Assistant</button>
+        </div>
+
+        <!-- Grocery List Tab -->
+        <div id="groceryTab" class="tab-content active">
+            <div class="input-container">
+                <input 
+                    type="text" 
+                    id="itemInput" 
+                    placeholder="Add an item or use voice..."
+                    autocomplete="off"
+                >
+                <button id="voiceBtn" class="voice-btn" title="Voice input">🎤</button>
+                <button id="addBtn">Add</button>
+            </div>
+            <div class="voice-status" id="voiceStatus"></div>
+
+            <div class="list-container" id="listContainer">
+                <div class="empty-state">Your list is empty. Add some items!</div>
+            </div>
+        </div>
+
+        <!-- Pantry Tab -->
+        <div id="pantryTab" class="tab-content">
+            <div class="list-container" id="pantryContainer">
+                <div class="empty-state">Your pantry is empty. Tick off items from the grocery list to add them here!</div>
+            </div>
+        </div>
+
+        <!-- Meal Plan Tab -->
+        <div id="mealsTab" class="tab-content">
+            <div class="date-selector">
+                <button class="date-btn" onclick="changeDate(-1)">←</button>
+                <div class="current-date" id="currentDate"></div>
+                <button class="date-btn" onclick="changeDate(1)">→</button>
+            </div>
+
+            <div class="meals-container" id="mealsContainer"></div>
+        </div>
+
+        <!-- Barcode Scanner Modal -->
+        <div id="scannerModal" class="scanner-modal">
+            <div class="scanner-content">
+                <h3 style="text-align: center; margin-bottom: 16px;">Scan Barcode</h3>
+                <div id="scanner-container">
+                    <video id="scanner-video" class="scanner-video"></video>
+                </div>
+                <div class="scanner-controls">
+                    <button class="close-scanner-btn" onclick="closeScanner()">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Assistant Tab -->
+        <div id="aiTab" class="tab-content">
+            <div class="ai-suggestions">
+                <button class="suggestion-btn" onclick="askAI('Suggest a recipe with my pantry items')">🍳 Recipe Ideas</button>
+                <button class="suggestion-btn" onclick="askAI('Create a healthy meal plan for this week')">📅 Meal Plan</button>
+                <button class="suggestion-btn" onclick="askAI('What can I cook for dinner tonight?')">🍽️ Dinner Ideas</button>
+            </div>
+
+            <div class="ai-container">
+                <div class="ai-chat" id="aiChat"></div>
+            </div>
+
+            <div class="ai-input-container">
+                <textarea 
+                    id="aiInput" 
+                    class="ai-input" 
+                    placeholder="Ask me anything about recipes, nutrition, or meal planning..."
+                    rows="1"
+                ></textarea>
+                <button id="aiSendBtn" class="ai-send-btn" onclick="sendAIMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Grocery List functionality
+        const itemInput = document.getElementById('itemInput');
+        const addBtn = document.getElementById('addBtn');
+        const listContainer = document.getElementById('listContainer');
+        const pantryContainer = document.getElementById('pantryContainer');
+
+        let items = [];
+        let pantryItems = [];
+
+        function renderList() {
+            if (items.length === 0) {
+                listContainer.innerHTML = '<div class="empty-state">Your list is empty. Add some items!</div>';
+                return;
+            }
+
+            const sortedItems = [...items].sort((a, b) => a.completed - b.completed);
+
+            listContainer.innerHTML = sortedItems.map((item, index) => `
+                <div class="list-item ${item.completed ? 'completed' : ''}" data-id="${item.id}">
+                    <div class="checkbox"></div>
+                    <span class="item-text">${item.text}</span>
+                    <button class="delete-btn" onclick="deleteItem(${item.id})">Delete</button>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.list-item').forEach(itemEl => {
+                itemEl.addEventListener('click', (e) => {
+                    if (!e.target.classList.contains('delete-btn')) {
+                        toggleItem(parseInt(itemEl.dataset.id));
+                    }
+                });
+            });
+        }
+
+        function addItem() {
+            const text = itemInput.value.trim();
+            if (text === '') return;
+
+            const newItem = {
+                id: Date.now(),
+                text: text,
+                completed: false
+            };
+
+            items.push(newItem);
+            itemInput.value = '';
+            renderList();
+        }
+
+        function toggleItem(id) {
+            const item = items.find(i => i.id === id);
+            if (item) {
+                const wasCompleted = item.completed;
+                item.completed = !item.completed;
+                
+                // If item is now completed, add to pantry
+                if (item.completed && !wasCompleted) {
+                    addToPantry(item.text);
+                }
+                
+                renderList();
+            }
+        }
+
+        function deleteItem(id) {
+            items = items.filter(i => i.id !== id);
+            renderList();
+        }
+
+        addBtn.addEventListener('click', addItem);
+        itemInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addItem();
+            }
+        });
+
+        // Meal Plan functionality
+        const meals = [
+            { id: 1, name: 'Śniadanie', time: '7:00 - 9:00' },
+            { id: 2, name: 'Drugie śniadanie', time: '10:00 - 11:00' },
+            { id: 3, name: 'Obiad', time: '13:00 - 15:00' },
+            { id: 4, name: 'Podwieczorek', time: '16:00 - 17:00' },
+            { id: 5, name: 'Kolacja', time: '18:00 - 20:00' }
+        ];
+
+        let currentDate = new Date();
+        let mealData = {}; // Structure: { 'YYYY-MM-DD': { mealId: [items with calories] } }
+        let currentScanningMealId = null;
+
+        function formatDate(date) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('pl-PL', options);
+        }
+
+        function getDateKey(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function changeDate(days) {
+            currentDate.setDate(currentDate.getDate() + days);
+            renderMealPlan();
+        }
+
+        // Pantry functionality
+        function addToPantry(itemText) {
+            // Check if item already exists in pantry
+            const exists = pantryItems.find(p => p.text.toLowerCase() === itemText.toLowerCase());
+            if (!exists) {
+                pantryItems.push({
+                    id: Date.now(),
+                    text: itemText,
+                    addedDate: new Date()
+                });
+                renderPantry();
+            }
+        }
+
+        function finishPantryItem(id) {
+            pantryItems = pantryItems.filter(i => i.id !== id);
+            renderPantry();
+        }
+
+        function renderPantry() {
+            if (pantryItems.length === 0) {
+                pantryContainer.innerHTML = '<div class="empty-state">Your pantry is empty. Tick off items from the grocery list to add them here!</div>';
+                return;
+            }
+
+            pantryContainer.innerHTML = pantryItems.map(item => `
+                <div class="pantry-item">
+                    <span class="pantry-item-text">✓ ${item.text}</span>
+                    <button class="finish-btn" onclick="finishPantryItem(${item.id})">Finished</button>
+                </div>
+            `).join('');
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            if (tab === 'grocery') {
+                document.querySelector('.tab:nth-child(1)').classList.add('active');
+                document.getElementById('groceryTab').classList.add('active');
+            } else if (tab === 'pantry') {
+                document.querySelector('.tab:nth-child(2)').classList.add('active');
+                document.getElementById('pantryTab').classList.add('active');
+                renderPantry();
+            } else if (tab === 'meals') {
+                document.querySelector('.tab:nth-child(3)').classList.add('active');
+                document.getElementById('mealsTab').classList.add('active');
+                renderMealPlan();
+            } else if (tab === 'ai') {
+                document.querySelector('.tab:nth-child(4)').classList.add('active');
+                document.getElementById('aiTab').classList.add('active');
+            }
+        }
+
+        async function addMealItem(mealId, productName = null, grams = 100) {
+            console.log('addMealItem called:', mealId, productName, grams);
+            
+            const input = document.getElementById(`meal-input-${mealId}`);
+            const text = productName || (input ? input.value.trim() : '');
+            
+            if (text === '') {
+                console.log('Empty text, returning');
+                return;
+            }
+
+            const dateKey = getDateKey(currentDate);
+            if (!mealData[dateKey]) {
+                mealData[dateKey] = {};
+            }
+            if (!mealData[dateKey][mealId]) {
+                mealData[dateKey][mealId] = [];
+            }
+
+            console.log('Getting calories for:', text, grams);
+            
+            // Get calories from AI
+            const calories = await getCaloriesFromAI(text, grams);
+            
+            console.log('Calories received:', calories);
+
+            mealData[dateKey][mealId].push({
+                id: Date.now(),
+                text: text,
+                grams: grams,
+                calories: calories
+            });
+
+            console.log('Item added to mealData');
+
+            if (input) input.value = '';
+            renderMealPlan();
+            
+            console.log('Meal plan rendered');
+        }
+
+        async function getCaloriesFromAI(productName, grams) {
+            try {
+                console.log('Calling AI for calories...');
+                const prompt = `How many calories are in ${grams}g of ${productName}? Reply with ONLY the number, nothing else.`;
+                const response = await callHuggingFaceAPI(prompt);
+                console.log('AI response:', response);
+                const calorieMatch = response.match(/\d+/);
+                const calories = calorieMatch ? parseInt(calorieMatch[0]) : 0;
+                console.log('Extracted calories:', calories);
+                return calories;
+            } catch (error) {
+                console.error('Error getting calories:', error);
+                return 0;
+            }
+        }
+
+        function editPortion(mealId, itemId) {
+            const dateKey = getDateKey(currentDate);
+            const item = mealData[dateKey][mealId].find(i => i.id === itemId);
+            if (!item) return;
+
+            const newGrams = prompt(`Enter portion size in grams for ${item.text}:`, item.grams);
+            if (newGrams && !isNaN(newGrams)) {
+                item.grams = parseInt(newGrams);
+                getCaloriesFromAI(item.text, item.grams).then(calories => {
+                    item.calories = calories;
+                    renderMealPlan();
+                });
+            }
+        }
+
+        function deleteMealItem(mealId, itemId) {
+            const dateKey = getDateKey(currentDate);
+            if (mealData[dateKey] && mealData[dateKey][mealId]) {
+                mealData[dateKey][mealId] = mealData[dateKey][mealId].filter(item => item.id !== itemId);
+            }
+            renderMealPlan();
+        }
+
+        function renderMealPlan() {
+            document.getElementById('currentDate').textContent = formatDate(currentDate);
+            
+            const dateKey = getDateKey(currentDate);
+            const mealsContainer = document.getElementById('mealsContainer');
+
+            mealsContainer.innerHTML = meals.map(meal => {
+                const mealItems = (mealData[dateKey] && mealData[dateKey][meal.id]) || [];
+                const totalCalories = mealItems.reduce((sum, item) => sum + (item.calories || 0), 0);
+                
+                return `
+                    <div class="meal-section">
+                        <div class="meal-header">
+                            <div class="meal-title">${meal.name}</div>
+                            <div class="meal-time">${meal.time}</div>
+                        </div>
+                        <div class="meal-input-container">
+                            <input 
+                                type="text" 
+                                id="meal-input-${meal.id}" 
+                                class="meal-input" 
+                                placeholder="Dodaj produkt..."
+                                autocomplete="off"
+                                onkeypress="if(event.key === 'Enter') addMealItem(${meal.id})"
+                            >
+                            <button class="scanner-btn" onclick="openScanner(${meal.id})" title="Scan barcode">📷</button>
+                            <button class="meal-voice-btn" onclick="startMealVoice(${meal.id})" id="meal-voice-${meal.id}">🎤</button>
+                            <button class="meal-add-btn" onclick="addMealItem(${meal.id})">+</button>
+                        </div>
+                        <div class="meal-items">
+                            ${mealItems.length === 0 
+                                ? '<div class="meal-empty">Brak produktów</div>'
+                                : mealItems.map(item => `
+                                    <div class="meal-item">
+                                        <div class="meal-item-details">
+                                            <span class="meal-item-name">${item.text}</span>
+                                            <span class="meal-item-calories">${item.calories || 0} kcal</span>
+                                            <span class="meal-item-portion">${item.grams || 100}g</span>
+                                        </div>
+                                        <button class="edit-portion-btn" onclick="editPortion(${meal.id}, ${item.id})">Edit</button>
+                                        <button class="meal-delete-btn" onclick="deleteMealItem(${meal.id}, ${item.id})">Usuń</button>
+                                    </div>
+                                `).join('')
+                            }
+                        </div>
+                        ${totalCalories > 0 ? `<div class="total-calories">Total: ${totalCalories} kcal</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Voice Recognition Setup
+        let recognition = null;
+        let currentMealId = null;
+        let isListening = false;
+
+        // Check if speech recognition is available
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            
+            // Try Polish first, fallback to English
+            recognition.lang = 'pl-PL';
+
+            recognition.onstart = () => {
+                console.log('Voice recognition started');
+                isListening = true;
+            };
+
+            recognition.onresult = (event) => {
+                console.log('Voice recognition result received');
+                const transcript = event.results[0][0].transcript;
+                console.log('Transcript:', transcript);
+                
+                if (currentMealId) {
+                    // Add to meal
+                    const input = document.getElementById(`meal-input-${currentMealId}`);
+                    if (input) {
+                        input.value = transcript;
+                        addMealItem(currentMealId);
+                    }
+                    
+                    const voiceBtn = document.getElementById(`meal-voice-${currentMealId}`);
+                    if (voiceBtn) voiceBtn.classList.remove('listening');
+                    currentMealId = null;
+                } else {
+                    // Add to grocery list
+                    itemInput.value = transcript;
+                    addItem();
+                    const voiceStatus = document.getElementById('voiceStatus');
+                    if (voiceStatus) {
+                        voiceStatus.textContent = `Dodano: ${transcript}`;
+                        setTimeout(() => voiceStatus.textContent = '', 2000);
+                    }
+                    document.getElementById('voiceBtn').classList.remove('listening');
+                }
+                isListening = false;
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+                isListening = false;
+                
+                let statusMsg = 'Błąd rozpoznawania';
+                if (event.error === 'no-speech') {
+                    statusMsg = 'Nie wykryto mowy. Spróbuj ponownie.';
+                } else if (event.error === 'audio-capture') {
+                    statusMsg = 'Mikrofon niedostępny';
+                } else if (event.error === 'not-allowed') {
+                    statusMsg = 'Brak dostępu do mikrofonu';
+                } else if (event.error === 'network') {
+                    statusMsg = 'Błąd sieci';
+                }
+                
+                if (currentMealId) {
+                    const voiceBtn = document.getElementById(`meal-voice-${currentMealId}`);
+                    if (voiceBtn) voiceBtn.classList.remove('listening');
+                    alert(statusMsg);
+                    currentMealId = null;
+                } else {
+                    const voiceStatus = document.getElementById('voiceStatus');
+                    if (voiceStatus) {
+                        voiceStatus.textContent = statusMsg;
+                        setTimeout(() => voiceStatus.textContent = '', 3000);
+                    }
+                    document.getElementById('voiceBtn').classList.remove('listening');
+                }
+            };
+
+            recognition.onend = () => {
+                console.log('Voice recognition ended');
+                isListening = false;
+                
+                if (currentMealId) {
+                    const voiceBtn = document.getElementById(`meal-voice-${currentMealId}`);
+                    if (voiceBtn) voiceBtn.classList.remove('listening');
+                } else {
+                    const voiceBtn = document.getElementById('voiceBtn');
+                    if (voiceBtn) voiceBtn.classList.remove('listening');
+                }
+            };
+            
+            console.log('Speech recognition initialized successfully');
+        } else {
+            console.error('Speech recognition not supported in this browser');
+        }
+
+        // Voice button for grocery list
+        document.getElementById('voiceBtn').addEventListener('click', () => {
+            if (!recognition) {
+                alert('Rozpoznawanie mowy nie jest dostępne w tej przeglądarce.\n\nSprawdź:\n- Czy używasz Chrome, Edge lub Safari\n- Czy strona jest otwarta przez HTTPS lub localhost');
+                return;
+            }
+
+            const voiceBtn = document.getElementById('voiceBtn');
+            const voiceStatus = document.getElementById('voiceStatus');
+
+            if (isListening || voiceBtn.classList.contains('listening')) {
+                try {
+                    recognition.stop();
+                } catch (e) {
+                    console.error('Error stopping recognition:', e);
+                }
+                voiceBtn.classList.remove('listening');
+                voiceStatus.textContent = '';
+                isListening = false;
+            } else {
+                try {
+                    currentMealId = null;
+                    voiceBtn.classList.add('listening');
+                    voiceStatus.textContent = 'Słucham... Powiedz nazwę produktu';
+                    recognition.start();
+                    console.log('Recognition started for grocery list');
+                } catch (e) {
+                    console.error('Error starting recognition:', e);
+                    voiceBtn.classList.remove('listening');
+                    voiceStatus.textContent = 'Błąd uruchamiania mikrofonu';
+                    alert('Nie można uruchomić rozpoznawania mowy. Sprawdź uprawnienia mikrofonu.');
+                }
+            }
+        });
+
+        // Voice function for meals
+        function startMealVoice(mealId) {
+            if (!recognition) {
+                alert('Rozpoznawanie mowy nie jest dostępne w tej przeglądarce.\n\nSprawdź:\n- Czy używasz Chrome, Edge lub Safari\n- Czy strona jest otwarta przez HTTPS lub localhost');
+                return;
+            }
+
+            const voiceBtn = document.getElementById(`meal-voice-${mealId}`);
+            
+            if (isListening || voiceBtn.classList.contains('listening')) {
+                try {
+                    recognition.stop();
+                } catch (e) {
+                    console.error('Error stopping recognition:', e);
+                }
+                voiceBtn.classList.remove('listening');
+                currentMealId = null;
+                isListening = false;
+            } else {
+                try {
+                    currentMealId = mealId;
+                    voiceBtn.classList.add('listening');
+                    recognition.start();
+                    console.log('Recognition started for meal:', mealId);
+                } catch (e) {
+                    console.error('Error starting recognition:', e);
+                    voiceBtn.classList.remove('listening');
+                    alert('Nie można uruchomić rozpoznawania mowy. Sprawdź uprawnienia mikrofonu.');
+                }
+            }
+        }
+
+        // AI Assistant functionality
+        const HF_API_KEY = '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';
+        const AI_MODEL = 'mistralai/Mistral-7B-Instruct-v0.2'; // Fast and good model
+        let aiMessages = [];
+
+        function addAIMessage(role, content) {
+            aiMessages.push({ role, content });
+            renderAIChat();
+        }
+
+        function renderAIChat() {
+            const aiChat = document.getElementById('aiChat');
+            aiChat.innerHTML = aiMessages.map(msg => `
+                <div class="ai-message ${msg.role}">
+                    ${msg.content}
+                </div>
+            `).join('');
+            aiChat.scrollTop = aiChat.scrollHeight;
+        }
+
+        async function callHuggingFaceAPI(prompt) {
+            try {
+                // Build context with pantry items
+                const pantryList = pantryItems.map(item => item.text).join(', ');
+                const contextPrompt = pantryList 
+                    ? `I have these items in my pantry: ${pantryList}.\n\n${prompt}`
+                    : prompt;
+
+                const response = await fetch(
+                    `https://api-inference.huggingface.co/models/${AI_MODEL}`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${HF_API_KEY}`,
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            inputs: contextPrompt,
+                            parameters: {
+                                max_new_tokens: 300,
+                                temperature: 0.7,
+                                top_p: 0.95,
+                                return_full_text: false
+                            }
+                        })
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                return data[0]?.generated_text || 'Sorry, I could not generate a response.';
+            } catch (error) {
+                console.error('AI Error:', error);
+                return 'Sorry, there was an error connecting to the AI. Please try again.';
+            }
+        }
+
+        async function sendAIMessage() {
+            const aiInput = document.getElementById('aiInput');
+            const aiSendBtn = document.getElementById('aiSendBtn');
+            const message = aiInput.value.trim();
+            
+            if (message === '') return;
+
+            // Add user message
+            addAIMessage('user', message);
+            aiInput.value = '';
+            aiSendBtn.disabled = true;
+
+            // Add loading message
+            addAIMessage('loading', 'Thinking...');
+
+            // Get AI response
+            const response = await callHuggingFaceAPI(message);
+            
+            // Remove loading message
+            aiMessages.pop();
+            
+            // Add AI response
+            addAIMessage('assistant', response);
+            aiSendBtn.disabled = false;
+        }
+
+        function askAI(question) {
+            document.getElementById('aiInput').value = question;
+            sendAIMessage();
+        }
+
+        // Handle Enter key in AI input
+        document.getElementById('aiInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendAIMessage();
+            }
+        });
+
+        // Auto-resize textarea
+        document.getElementById('aiInput').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        // Barcode Scanner functionality
+        let scannerActive = false;
+
+        function openScanner(mealId) {
+            currentScanningMealId = mealId;
+            document.getElementById('scannerModal').classList.add('active');
+            startScanner();
+        }
+
+        function closeScanner() {
+            document.getElementById('scannerModal').classList.remove('active');
+            stopScanner();
+            currentScanningMealId = null;
+        }
+
+        function startScanner() {
+            if (scannerActive) return;
+            
+            if (typeof Quagga === 'undefined') {
+                alert('Scanner library not loaded. Please refresh the page.');
+                closeScanner();
+                return;
+            }
+            
+            scannerActive = true;
+
+            Quagga.init({
+                inputStream: {
+                    name: "Live",
+                    type: "LiveStream",
+                    target: document.querySelector('#scanner-container'),
+                    constraints: {
+                        width: 480,
+                        height: 320,
+                        facingMode: "environment"
+                    },
+                },
+                decoder: {
+                    readers: [
+                        "ean_reader",
+                        "ean_8_reader",
+                        "code_128_reader",
+                        "code_39_reader",
+                        "upc_reader",
+                        "upc_e_reader"
+                    ]
+                },
+            }, function(err) {
+                if (err) {
+                    console.error('Scanner error:', err);
+                    alert('Nie można uruchomić skanera. Sprawdź uprawnienia kamery.');
+                    closeScanner();
+                    return;
+                }
+                console.log("Scanner initialized");
+                Quagga.start();
+            });
+
+            Quagga.onDetected(async function(result) {
+                console.log('\n=== BARCODE SCAN DETECTED ===');
+                const barcode = result.codeResult.code;
+                console.log('Barcode:', barcode);
+                
+                // Save mealId before closing scanner
+                const mealId = currentScanningMealId;
+                console.log('Meal ID:', mealId);
+                
+                // Stop scanner immediately to prevent multiple scans
+                stopScanner();
+                closeScanner();
+
+                if (!mealId) {
+                    console.error('!!! ERROR: No meal ID set');
+                    alert('Error: No meal selected');
+                    return;
+                }
+
+                try {
+                    // Get product info from barcode
+                    console.log('Calling getProductFromBarcode...');
+                    const productName = await getProductFromBarcode(barcode);
+                    console.log('Returned product name:', productName);
+                    
+                    if (!productName) {
+                        console.log('✗ No product name - user cancelled');
+                        alert('Product scan cancelled');
+                        return;
+                    }
+                    
+                    // Ask for portion size
+                    console.log('Asking for portion size...');
+                    const gramsInput = prompt(
+                        `Product: ${productName}\n\nEnter portion size in grams:`,
+                        '100'
+                    );
+                    
+                    if (!gramsInput) {
+                        console.log('✗ User cancelled portion input');
+                        alert('Cancelled');
+                        return;
+                    }
+                    
+                    const grams = parseInt(gramsInput);
+                    if (isNaN(grams) || grams <= 0) {
+                        console.log('✗ Invalid grams:', gramsInput);
+                        alert('Invalid portion size');
+                        return;
+                    }
+                    
+                    console.log('✓ Adding to meal:', mealId, productName, grams);
+                    alert('Adding product...');
+                    
+                    await addMealItem(mealId, productName, grams);
+                    
+                    console.log('✓ Product added successfully!');
+                    alert('Product added!');
+                    
+                } catch (error) {
+                    console.error('!!! ERROR in scan handler:', error);
+                    alert(`Error: ${error.message}`);
+                }
+                
+                console.log('=== SCAN COMPLETE ===\n');
+            });
+        }
+
+        function stopScanner() {
+            if (scannerActive) {
+                Quagga.stop();
+                scannerActive = false;
+            }
+        }
+
+        async function getProductFromBarcode(barcode) {
+            console.log('=== BARCODE LOOKUP START ===');
+            console.log('Barcode:', barcode);
+            
+            // Show loading message
+            alert('Searching for product...');
+            
+            try {
+                // Try Polish Open Food Facts first
+                console.log('Step 1: Trying Polish database...');
+                let response = await fetch(`https://pl.openfoodfacts.org/api/v2/product/${barcode}`);
+                let data = await response.json();
+                console.log('Polish DB response:', data);
+                
+                if (data.status === 1 && data.product && data.product.product_name) {
+                    console.log('✓ Found in Polish database:', data.product.product_name);
+                    alert(`Found: ${data.product.product_name}`);
+                    return data.product.product_name;
+                }
+                
+                // Try World database
+                console.log('Step 2: Trying World database...');
+                response = await fetch(`https://world.openfoodfacts.org/api/v2/product/${barcode}`);
+                data = await response.json();
+                console.log('World DB response:', data);
+                
+                if (data.status === 1 && data.product && data.product.product_name) {
+                    console.log('✓ Found in World database:', data.product.product_name);
+                    alert(`Found: ${data.product.product_name}`);
+                    return data.product.product_name;
+                }
+                
+                // Product not found in databases
+                console.log('✗ Product not found in databases');
+                console.log('Step 3: Asking user for product name...');
+                
+                const productName = prompt(
+                    `Barcode: ${barcode}\n\n` +
+                    `Product not found in database.\n` +
+                    `Please enter the product name:`,
+                    ''
+                );
+                
+                if (productName && productName.trim()) {
+                    console.log('✓ User entered:', productName);
+                    return productName.trim();
+                }
+                
+                console.log('✗ User cancelled or entered empty name');
+                return null;
+                
+            } catch (error) {
+                console.error('!!! ERROR in getProductFromBarcode:', error);
+                
+                const productName = prompt(
+                    `Barcode: ${barcode}\n\n` +
+                    `Error looking up product: ${error.message}\n` +
+                    `Please enter the product name:`,
+                    ''
+                );
+                
+                return productName && productName.trim() ? productName.trim() : null;
+            } finally {
+                console.log('=== BARCODE LOOKUP END ===');
+            }
+        }
+
+        // Initial render
+        renderList();
+        renderPantry();
+        renderMealPlan();
+    </script>
+</body>
+</html>
